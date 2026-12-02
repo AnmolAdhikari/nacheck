@@ -59,7 +59,7 @@ def _is_texty(s: pd.Series) -> bool:
 def _numeric_sentinel_mask(values: pd.Series, extra: Iterable[float], min_count: int) -> tuple[np.ndarray,
                                                                                                dict[float, int]]:
     """Mask of numeric codes that look like "missing" in a float series (NaN-free positions only)."""
-    v = values.to_numpy(dtype=float)
+    v = values.to_numpy(dtype=float, na_value=np.nan)
     present = ~np.isnan(v)
     mask = np.zeros(len(v), dtype=bool)
     found: dict[float, int] = {}
@@ -143,7 +143,7 @@ def find_hidden(df: pd.DataFrame, *, text_sentinels: Iterable[str] = (), numeric
                             f.text_values[str(k)] = f.text_values.get(str(k), 0) + int(v)
                         mask[s.index.get_indexer(words.index)] = True
                     full = pd.Series(np.nan, index=s.index, dtype=float)
-                    full.loc[rest.index] = parsed.to_numpy(dtype=float)
+                    full.loc[rest.index] = parsed.to_numpy(dtype=float, na_value=np.nan)
                     nm, found = _numeric_sentinel_mask(full, nums, min_count)
                     nm &= ~np.isin(full.to_numpy(), list(ignore_num)) if ignore_num else True
                     found = {k: v for k, v in found.items() if k not in ignore_num}
@@ -153,7 +153,7 @@ def find_hidden(df: pd.DataFrame, *, text_sentinels: Iterable[str] = (), numeric
             nm, found = _numeric_sentinel_mask(s.astype(float), nums, min_count)
             found = {k: v for k, v in found.items() if k not in ignore_num}
             if ignore_num:
-                nm &= ~np.isin(s.to_numpy(dtype=float), list(ignore_num))
+                nm &= ~np.isin(s.to_numpy(dtype=float, na_value=np.nan), list(ignore_num))
             f.numeric_values = found
             mask |= nm
         if mask.any() or f.numeric_as_text:

@@ -271,7 +271,7 @@ def _relations(col: object, miss: np.ndarray, df: pd.DataFrame, kinds: dict[obje
         if m.sum() < 5 or (~m).sum() < 5:
             continue
         if kinds[o] == "numeric":
-            v = s.to_numpy(dtype=float)[ok]
+            v = s.to_numpy(dtype=float, na_value=np.nan)[ok]
             d, p = welch(v[m], v[~m])
             if abs(d) < 0.2:
                 continue
@@ -365,7 +365,7 @@ def scan(df: pd.DataFrame, target: object = None, *, time_col: object = None,
             raw = df[col]
             raw = pd.to_numeric(raw.astype("string").str.strip().str.replace(",", "", regex=False),
                                 errors="coerce") if _is_texty(raw) else raw.astype(float)
-            m_raw, m_clean = float(np.nanmean(raw.to_numpy(dtype=float))), float(revealed[col].mean())
+            m_raw, m_clean = float(np.nanmean(raw.to_numpy(dtype=float, na_value=np.nan))), float(revealed[col].mean())
             codes = "/".join(_fmt_num(k) for k in f.numeric_values)
             rep.distortion = f"{codes} pulls the mean from {_fmt_val(m_clean)} to {_fmt_val(m_raw)}"
         if rep.n_missing == 0:
@@ -377,7 +377,7 @@ def scan(df: pd.DataFrame, target: object = None, *, time_col: object = None,
             rep.relation, rep.relation_p = desc, p_adj
             rep.pattern = "depends" if desc else "random"
             if target is not None and col != target and kinds.get(target) in ("numeric", "boolean"):
-                t = revealed[target].to_numpy(dtype=float)
+                t = revealed[target].to_numpy(dtype=float, na_value=np.nan)
                 d, p = welch(t[miss], t[~miss])
                 if p < alpha and abs(d) >= 0.1:
                     rep.target_relation = (f"rows missing {col!s} have a {'higher' if d > 0 else 'lower'} "
@@ -439,7 +439,7 @@ def _recommend(rep: ColumnReport, revealed: pd.DataFrame, kinds: dict[object, st
         if pct <= 0.01 and not informative:
             rep.action, rep.reason = "drop_rows", "very few rows and the gaps look random, so dropping is safe"
             return
-        v = revealed[col].to_numpy(dtype=float)
+        v = revealed[col].to_numpy(dtype=float, na_value=np.nan)
         by, eta = _group_column(col, v, revealed, kinds, target, 0.10)
         sk = skewness(v)
         if by is not None:
