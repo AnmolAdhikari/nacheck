@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nacheck"
+dynamic = ["version"]
+description = "Find every missing value in a pandas DataFrame, including hidden ones like -999 and \"N/A\", see where and why, and get the right fix for each column."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Anmol Adhikari", email = "anmoladhikari03@gmail.com" }]
+keywords = [
+    "pandas", "missing-values", "missing-data", "imputation", "data-cleaning", "data-quality", "nan",
+    "sentinel-values", "eda", "data-science", "statistics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Education",
+    "Typing :: Typed",
+]
+dependencies = ["pandas>=2.0", "numpy>=1.23"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=7", "build", "twine", "ruff", "matplotlib>=3.7"]
+
+[project.urls]
+Homepage = "https://github.com/AnmolAdhikari/nacheck"
+Issues = "https://github.com/AnmolAdhikari/nacheck/issues"
+Changelog = "https://github.com/AnmolAdhikari/nacheck/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/nacheck/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nacheck"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
