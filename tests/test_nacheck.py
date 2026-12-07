@@ -294,3 +294,15 @@ def test_stats_helpers():
     assert d == 0 and p == pytest.approx(1.0)
     assert eta_squared(np.array([1.0, 1, 1, 5, 5, 5]), np.array(["a", "a", "a", "b", "b", "b"])) == pytest.approx(1.0)
     assert skewness(np.array([1.0, 2, 3])) == pytest.approx(0.0)
+
+
+def test_percent_strings_are_numbers_stored_as_text():
+    # like Nepal's 2011 district table: some rows "47.2", others "64.10%"
+    pct = [f"{v:.2f}%" for v in [64.1, 26.4, 29.9, 28.7, 12.5, 24.4]]
+    vals = ["47.2", "28.8", "22.9", "41.5", "33.0"] + pct + [None]
+    df = pd.DataFrame({"poverty": vals})
+    clean = nacheck.reveal(df)
+    assert clean["poverty"].dtype == float
+    assert clean["poverty"].iloc[5] == 64.1 and clean["poverty"].iloc[0] == 47.2
+    report = nacheck.scan(df)
+    assert report.to_frame().set_index("column").loc["poverty", "kind"] == "numeric"
