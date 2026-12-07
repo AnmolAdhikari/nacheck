@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ._detect import ColumnFindings, _apply_reveal, _fmt_num, _is_texty, find_hidden
+from ._detect import ColumnFindings, _apply_reveal, _fmt_num, _is_texty, _to_number, find_hidden
 from ._stats import chi2_independence, eta_squared, skewness, welch
 
 ACTIONS = ("keep", "drop_column", "drop_rows", "mean", "median", "mode", "constant", "group_median",
@@ -363,8 +363,7 @@ def scan(df: pd.DataFrame, target: object = None, *, time_col: object = None,
         # how hidden numeric codes distort the mean
         if f and f.numeric_values and kinds[col] == "numeric":
             raw = df[col]
-            raw = pd.to_numeric(raw.astype("string").str.strip().str.replace(",", "", regex=False),
-                                errors="coerce") if _is_texty(raw) else raw.astype(float)
+            raw = _to_number(raw) if _is_texty(raw) else raw.astype(float)
             m_raw, m_clean = float(np.nanmean(raw.to_numpy(dtype=float, na_value=np.nan))), float(revealed[col].mean())
             codes = "/".join(_fmt_num(k) for k in f.numeric_values)
             rep.distortion = f"{codes} pulls the mean from {_fmt_val(m_clean)} to {_fmt_val(m_raw)}"

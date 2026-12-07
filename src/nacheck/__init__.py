@@ -18,4 +18,4 @@ from ._scan import ColumnReport, NAReport, scan
 __all__ = ["NUMERIC_SENTINELS", "TEXT_SENTINELS", "ColumnReport", "Fixer", "NAReport", "find_hidden",
            "make_messy", "reveal", "scan"]
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

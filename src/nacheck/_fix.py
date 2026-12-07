@@ -6,7 +6,7 @@ from typing import Any
 
 import pandas as pd
 
-from ._detect import ColumnFindings, _fmt_num, _is_texty
+from ._detect import ColumnFindings, _fmt_num, _is_texty, _to_number
 
 
 class Fixer:
@@ -42,8 +42,7 @@ class Fixer:
             if col in self._text_codes and self._text_codes[col] and _is_texty(s):
                 s = s.mask(s.astype("string").isin(self._text_codes[col]).fillna(False).to_numpy(dtype=bool))
             if col in self._as_number:
-                s = pd.to_numeric(s.astype("string").str.strip().str.replace(",", "", regex=False),
-                                  errors="coerce").astype(float)
+                s = _to_number(s).astype(float)
             if self._num_codes.get(col) and pd.api.types.is_numeric_dtype(s):
                 s = s.astype(float)
                 s = s.mask(s.isin(self._num_codes[col]))

@@ -94,6 +94,14 @@ def _numeric_sentinel_mask(values: pd.Series, extra: Iterable[float], min_count:
     return mask, found
 
 
+
+def _to_number(s: pd.Series) -> pd.Series:
+    """Parse numbers written as text: strips spaces, thousands commas and a trailing percent sign
+    (so "1,234" -> 1234 and "64.10%" -> 64.1, matching a plain 47.2 in the same column)."""
+    t = s.astype("string").str.strip().str.replace(",", "", regex=False)
+    t = t.str.replace(r"^(-?[0-9.]+)\s*%$", r"\1", regex=True)
+    return pd.to_numeric(t, errors="coerce")
+
 def find_hidden(df: pd.DataFrame, *, text_sentinels: Iterable[str] = (), numeric_sentinels: Iterable[float] = (),
                 ignore: Iterable[object] = (), min_count: int = 2) -> dict[object, ColumnFindings]:
     """Find disguised missing values in every column.
@@ -127,8 +135,7 @@ def find_hidden(df: pd.DataFrame, *, text_sentinels: Iterable[str] = (), numeric
             # numbers stored as text?
             rest = s[notna & ~is_txt]
             if len(rest):
-                parsed = pd.to_numeric(rest.astype("string").str.strip().str.replace(",", "", regex=False),
-                                       errors="coerce")
+                parsed = _to_number(rest)
                 ok_num = parsed.dropna()
                 looks_code = (len(ok_num) > 20 and (ok_num == ok_num.round()).all()
                               and ok_num.nunique() >= 0.95 * len(ok_num)
@@ -179,7 +186,7 @@ def _apply_reveal(df: pd.DataFrame, found: dict[object, ColumnFindings]) -> pd.D
         s = out[col]
         mask = f.hidden_mask if f.hidden_mask is not None else np.zeros(len(s), dtype=bool)
         if f.numeric_as_text:
-            num = pd.to_numeric(s.astype("string").str.strip().str.replace(",", "", regex=False), errors="coerce")
+            num = _to_number(s)
             num = num.astype(float)
             num[mask] = np.nan
             out[col] = num
